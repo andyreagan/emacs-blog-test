@@ -1,0 +1,140 @@
+#+CREATED: [2025-03-10 Mon 09:28]
+#+DATE: [2025-05-21 Wed 12:05]
+* Emacs blog test
+
+Start an isolated emacs like:
+
+#+BEGIN_SRC 
+/Applications/Emacs.app/Contents/MacOS/Emacs -Q -l test-init.el test.org
+#+END_SRC
+
+You can test test building the output as ~C-e C-p P p~.
+
+Build the blog from the command line like:
+
+#+BEGIN_SRC 
+#!/bin/bash
+/Applications/Emacs.app/Contents/MacOS/Emacs -Q --batch -l test-init.el --eval '(org-publish-project "blog")'
+#+END_SRC
+
+** Creating a favicon
+
+I used favicon.io to create a really simple favicon.
+
+** Embedding fonts and favicon directly
+
+#+BEGIN_SRC 
+# Download the font files
+curl -o Inter-Regular.woff2 https://fonts.gstatic.com/s/inter/v12/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hiA.woff2
+curl -o Inter-SemiBold.woff2 https://fonts.gstatic.com/s/inter/v12/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuGKYAZ9hiA.woff2
+
+# Convert to base64
+base64 -i Inter-Regular.woff2 -o -
+base64 -i Inter-SemiBold.woff2 -o -
+
+# Convert to base64
+base64 -i favicon.ico -o -
+#+END_SRC
+
+The the embed code is like:
+
+;; Base64 encoded Inter font and favicon
+(setq org-html-head
+      "<style>
+         @font-face {
+           font-family: 'Inter';
+           font-style: normal;
+           font-weight: 400;
+           src: url(data:font/woff2;base64,d09GMgABAAAAAD1IAB...etc) format('woff2');
+         }
+         @font-face {
+           font-family: 'Inter';
+           font-style: normal;
+           font-weight: 600;
+           src: url(data:font/woff2;base64,d09GMgABAAAAAD1IAB...etc) format('woff2');
+         }
+       </style>
+       <link rel=\"icon\" href=\"data:image/x-icon;base64,AAABAAEAEBAAAAEAIABoBH/VFth/1RbYf9UW2H/VFth/1RbYf9UW2H/VFth/1RbYf9UW2H/VFth/1RbYf9UW2H/VFth/1RbYf9UW2H/..etc\">")
+
+Instead of a local URL:
+
+<style>
+  @font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 400;
+    src: url('fonts/Inter-Regular.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 600;
+    src: url('fonts/Inter-SemiBold.woff2') format('woff2');
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    /* rest of your styles... */
+  }
+  /* ... */
+</style>
+
+(setq org-html-head
+      "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap\">
+       <link rel=\"icon\" type=\"image/x-icon\" href=\"/favicon.ico\">")
+
+** PWA
+
+Add the webmanifest to make the page a PWA.
+Why not!
+
+I added the actual data into the page,
+but I didn't try that for the images themselves.
+So this does add a network request to the site.
+
+** Strip all metadata and reduce image size
+
+❯ cd static
+❯ magick IMG_2234.HEIC_compressed.JPEG -strip -resize '1280x720>' -quality 80 IMG_2234.HEIC_compressed.compressed.JPEG
+❯ magick IMG_2234.HEIC_compressed.JPEG -strip -resize '1280x720>' -quality 80 +noise Gaussian -attenuate 70% IMG_2234.HEIC_compressed.grainy.JPEG
+❯ magick IMG_2234.HEIC_compressed.JPEG -strip -resize '1280x720>' -quality 80 -colorspace Gray IMG_2234.HEIC_compressed.gray.JPEG
+❯ magick IMG_2234.HEIC_compressed.JPEG -strip -resize '1280x720>' -quality 80 +noise Gaussian -attenuate 70% -colorspace Gray IMG_2234.HEIC_compressed.all.JPEG
+❯ ls -lah
+total 2584
+drwxr-xr-x   7 andyreagan  staff   224B Apr  9 16:42 .
+drwxr-xr-x  23 andyreagan  staff   736B Apr  9 16:43 ..
+-rw-r--r--@  1 andyreagan  staff   862K Apr  9 15:54 IMG_2234.HEIC_compressed.JPEG
+-rw-r--r--@  1 andyreagan  staff   129K Apr  9 16:42 IMG_2234.HEIC_compressed.all.JPEG
+-rw-r--r--@  1 andyreagan  staff    80K Apr  9 16:40 IMG_2234.HEIC_compressed.compressed.JPEG
+-rw-r--r--@  1 andyreagan  staff   132K Apr  9 16:41 IMG_2234.HEIC_compressed.grainy.JPEG
+-rw-r--r--@  1 andyreagan  staff    78K Apr  9 16:42 IMG_2234.HEIC_compressed.gray.JPEG
+
+The grain actually adds size while the grayscale helps only by a percent.
+Major compression just from size and quality reduction.
+I wonder if PNGs would work the same.
+
+❯ mv ~/Desktop/Screenshot\ 2025-04-09\ at\ 4.46.12 PM.png screenshot.png
+❯ magick screenshot.png -strip -resize '1280x720>' -quality 80 screenshot.compressed.jpg
+❯ magick screenshot.png -strip -resize '1280x720>' -quality 80 screenshot.compressed.png
+❯ magick screenshot.png -strip -resize '1280x720>' -quality 80 +noise Gaussian -attenuate 70% screenshot.grainy.jpg
+❯ magick screenshot.png -strip -resize '1280x720>' -quality 80 -colorspace Gray screenshot.gray.jpg
+❯ magick screenshot.png -strip -resize '1280x720>' -quality 80 +noise Gaussian -attenuate 70% -colorspace Gray screenshot.all.jpg
+
+The png didn't reduce size,
+the compressed is the best.
+I do really like the grainy grayscale computer image.
+
+
+** Syntax highlighting
+
+Source blocks are highlighted by =htmlize=. Under =-Q= Emacs does not run
+=package-initialize=, so the ELPA copy is not on the load-path and the export
+logs "Cannot fontify source block (htmlize.el >= 1.34 required)" and writes
+plain text. =test-init.el= adds =~/.emacs.d/elpa/htmlize-*= to the load-path
+and requires it (install once with =M-x package-install htmlize=).
+
+Batch Emacs has no display, so faces have no colours. Instead of the default
+inline styles, =org-html-htmlize-output-type= is set to =css=, which writes
+=<span class="org-keyword">= and so on; the colours are in =head-extra.html=.
+The block needs a language (=#+BEGIN_SRC python=) and that language's major
+mode has to be available to the batch Emacs.

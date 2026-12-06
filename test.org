@@ -1,0 +1,97 @@
+#+CREATED: [2025-05-20 Tue 16:46]
+#+TITLE: Test page
+#+DATE: [2025-05-21 Wed 09:52]
+* Heading 1
+
+** Heading 2
+
+#+BEGIN_PRIVATE
+This content should not appear in the export
+#+END_PRIVATE
+
+[[Heading 4][internal link]]
+
+[[file:private.org::Private][private page link]]
+
+[[file:test-other-page.org][other page]]
+
+*Bold* /italics/ ~code~ +strike+.
+
+Date:
+
+<2025-02-07 Fri>
+
+- [ ] List 1
+- [X] List 2
+  
+** TODO Heading 3
+
+*** Heading 4
+
+[[https://claude.ai/chat/96504692-b9b2-406b-ae76-2361def260a8][External link]]
+
+#+BEGIN_PRIVATE
+This content should not appear in the export
+#+END_PRIVATE
+
+*** Table
+
+| Column 1 | Column 2 |
+|----------+----------|
+| Entry    | ~Code~   |
+
+*** Image
+
+Sample image:
+
+[[./static/IMG_2234.HEIC_compressed.JPEG]]
+
+Change.
+
+*** Text width
+
+Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem
+Ipsum has been the industry's standard dummy text ever since the 1500s, when an
+unknown printer took a galley of type and scrambled it to make a type specimen
+book. It has survived not only five centuries, but also the leap into electronic
+typesetting, remaining essentially unchanged. It was popularised in the 1960s
+with the release of Letraset sheets containing Lorem Ipsum passages, and more
+recently with desktop publishing software like Aldus PageMaker including
+versions of Lorem Ipsum.
+
+*** Code
+
+Python:
+
+#+BEGIN_SRC python
+import math
+
+def area(r: float) -> float:
+    """Area of a circle."""
+    # a comment
+    return math.pi * r ** 2
+
+print(f"{area(2):.2f}")
+#+END_SRC
+
+Shell:
+
+#+BEGIN_SRC sh
+for f in *.org; do
+  echo "$f"  # each file
+done
+#+END_SRC
+
+Emacs Lisp:
+
+#+BEGIN_SRC emacs-lisp
+(defun my/hello (name)
+  "Greet NAME."
+  (message "Hello, %s" name))
+#+END_SRC
+
+No language given (stays plain):
+
+#+BEGIN_SRC
+plain text block
+#+END_SRC
